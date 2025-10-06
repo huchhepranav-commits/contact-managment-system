@@ -1,0 +1,27 @@
+<% layout('layouts/main') -%>
+
+<div class="min-h-screen flex items-center justify-center">
+    <div class="max-w-md w-full text-center">
+        <div class="mb-8">
+            <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Oops! Something went wrong</h1>
+            <p class="text-gray-600 mb-8"><%= message || 'An unexpected error occurred' %></p>
+        </div>
+        
+        <div class="space-y-4">
+            <a href="/" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                <i class="fas fa-home mr-2"></i>Go Home
+            </a>
+            <a href="/contacts" class="inline-block bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium transition-colors ml-4">
+                <i class="fas fa-users mr-2"></i>View Contacts
+            </a>
+        </div>
+        
+        <% if (typeof error !== 'undefined' && error && Object.keys(error).length > 0) { %>
+            <div class="mt-8 p-4 bg-gray-100 rounded-lg text-left">
+                <h3 class="text-sm font-medium text-gray-700 mb-2">Error Details:</h3>
+                <pre class="text-xs text-gray-600 overflow-auto"><%= JSON.stringify(error, null, 2) %></pre>
+            </div>
+        <% } %>
+    </div>
+</div>
