@@ -1,0 +1,376 @@
+<% layout('layouts/main') -%>
+
+<div class="fade-in">
+    <!-- Header Section -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">
+                    <i class="fas fa-users text-primary-600 mr-2"></i>
+                    Contacts
+                </h1>
+                <p class="text-gray-600">
+                    Manage your <%= totalContacts %> contacts with advanced search and filtering
+                </p>
+            </div>
+            <div class="mt-4 sm:mt-0 flex space-x-3">
+                <a href="/contacts/export/csv" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center">
+                    <i class="fas fa-download mr-2"></i>
+                    Export CSV
+                </a>
+                <button onclick="openImportModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center">
+                    <i class="fas fa-upload mr-2"></i>
+                    Import CSV
+                </button>
+                <a href="/contacts/new" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add Contact
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <form method="GET" action="/contacts" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Search -->
+                <div>
+                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                    <input type="text" name="search" id="search" value="<%= search %>" 
+                           placeholder="Name, company, or tag..." 
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                </div>
+                
+                <!-- Group Filter -->
+                <div>
+                    <label for="group" class="block text-sm font-medium text-gray-700 mb-1">Group</label>
+                    <select name="group" id="group" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option value="">All Groups</option>
+                        <% groups.forEach(g => { %>
+                            <option value="<%= g %>" <%= group === g ? 'selected' : '' %>><%= g.charAt(0).toUpperCase() + g.slice(1) %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                
+                <!-- Sort -->
+                <div>
+                    <label for="sort" class="block text-sm font-medium text-gray-700 mb-1">Sort By</label>
+                    <select name="sort" id="sort" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option value="firstName" <%= sort === 'firstName' ? 'selected' : '' %>>First Name</option>
+                        <option value="lastName" <%= sort === 'lastName' ? 'selected' : '' %>>Last Name</option>
+                        <option value="company" <%= sort === 'company' ? 'selected' : '' %>>Company</option>
+                        <option value="createdAt" <%= sort === 'createdAt' ? 'selected' : '' %>>Date Added</option>
+                    </select>
+                </div>
+                
+                <!-- Order -->
+                <div>
+                    <label for="order" class="block text-sm font-medium text-gray-700 mb-1">Order</label>
+                    <select name="order" id="order" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option value="asc" <%= order === 'asc' ? 'selected' : '' %>>Ascending</option>
+                        <option value="desc" <%= order === 'desc' ? 'selected' : '' %>>Descending</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <label class="inline-flex items-center">
+                    <input type="checkbox" name="favorites" value="true" <%= favorites ? 'checked' : '' %> 
+                           class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                    <span class="ml-2 text-sm text-gray-700">
+                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                        Favorites Only
+                    </span>
+                </label>
+                
+                <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                    <i class="fas fa-search mr-2"></i>
+                    Apply Filters
+                </button>
+                
+                <a href="/contacts" class="text-gray-500 hover:text-gray-700 text-sm">
+                    <i class="fas fa-times mr-1"></i>
+                    Clear Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Contact Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-6">
+        <% contacts.forEach(contact => { %>
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                <div class="p-6">
+                    <!-- Profile Photo and Basic Info -->
+                    <div class="flex items-center mb-4">
+                        <div class="relative">
+                            <% if (contact.profilePhoto && contact.profilePhoto.filename) { %>
+                                <img src="/uploads/<%= contact.profilePhoto.filename %>" 
+                                     alt="<%= contact.firstName %> <%= contact.lastName %>" 
+                                     class="w-12 h-12 rounded-full object-cover">
+                            <% } else { %>
+                                <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
+                                    <span class="text-primary-600 font-semibold text-lg">
+                                        <%= contact.firstName.charAt(0) %><%= contact.lastName.charAt(0) %>
+                                    </span>
+                                </div>
+                            <% } %>
+                            
+                            <!-- Status Badges -->
+                            <div class="absolute -top-1 -right-1 flex space-x-1">
+                                <% if (contact.isFavorite) { %>
+                                    <span class="inline-block w-4 h-4 bg-yellow-400 rounded-full" title="Favorite">
+                                        <i class="fas fa-star text-white text-xs"></i>
+                                    </span>
+                                <% } %>
+                                <% if (contact.isVerified) { %>
+                                    <span class="inline-block w-4 h-4 bg-green-400 rounded-full" title="Verified">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                        
+                        <div class="ml-3 flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 truncate">
+                                <%= contact.firstName %> <%= contact.lastName %>
+                            </h3>
+                            <% if (contact.phoneNumbers && contact.phoneNumbers.length > 0) { %>
+                                <p class="text-sm text-gray-600 truncate">
+                                    <i class="fas fa-phone mr-1"></i>
+                                    <%= contact.phoneNumbers[0].number %>
+                                </p>
+                            <% } %>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Details -->
+                    <div class="space-y-2 mb-4">
+                        <% if (contact.emails && contact.emails.length > 0) { %>
+                            <p class="text-sm text-gray-600 truncate">
+                                <i class="fas fa-envelope mr-2 w-4"></i>
+                                <%= contact.emails[0].address %>
+                            </p>
+                        <% } %>
+                        
+                        <% if (contact.groups && contact.groups.length > 0) { %>
+                            <div class="flex flex-wrap gap-1">
+                                <% contact.groups.slice(0, 2).forEach(group => { %>
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                                        <%= group %>
+                                    </span>
+                                <% }) %>
+                                <% if (contact.groups.length > 2) { %>
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                        +<%= contact.groups.length - 2 %>
+                                    </span>
+                                <% } %>
+                            </div>
+                        <% } %>
+                        
+                        <% if (contact.spamScore > 50) { %>
+                            <div class="flex items-center text-red-600 text-sm">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>
+                                <span>Spam Risk: <%= contact.spamScore %>%</span>
+                            </div>
+                        <% } %>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                        <div class="flex space-x-2">
+                            <button onclick="toggleFavorite('<%= contact._id %>')" 
+                                    class="text-gray-400 hover:text-yellow-500 transition-colors duration-200" 
+                                    title="<%= contact.isFavorite ? 'Remove from favorites' : 'Add to favorites' %>">
+                                <i class="fas fa-star <%= contact.isFavorite ? 'text-yellow-400' : '' %>"></i>
+                            </button>
+                            
+                            <% if (contact.phoneNumbers && contact.phoneNumbers.length > 0) { %>
+                                <a href="tel:<%= contact.phoneNumbers[0].number %>" 
+                                   class="text-gray-400 hover:text-green-500 transition-colors duration-200" 
+                                   title="Call">
+                                    <i class="fas fa-phone"></i>
+                                </a>
+                            <% } %>
+                            
+                            <% if (contact.emails && contact.emails.length > 0) { %>
+                                <a href="mailto:<%= contact.emails[0].address %>" 
+                                   class="text-gray-400 hover:text-blue-500 transition-colors duration-200" 
+                                   title="Email">
+                                    <i class="fas fa-envelope"></i>
+                                </a>
+                            <% } %>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <a href="/contacts/<%= contact._id %>" 
+                               class="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                                View
+                            </a>
+                            <a href="/contacts/<%= contact._id %>/edit" 
+                               class="text-gray-600 hover:text-gray-700 text-sm font-medium">
+                                Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+
+    <!-- Empty State -->
+    <% if (contacts.length === 0) { %>
+        <div class="text-center py-12">
+            <div class="w-24 h-24 mx-auto mb-4 text-gray-300">
+                <i class="fas fa-users text-6xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No contacts found</h3>
+            <p class="text-gray-600 mb-6">
+                <% if (search || group || favorites) { %>
+                    Try adjusting your search criteria or filters.
+                <% } else { %>
+                    Get started by adding your first contact.
+                <% } %>
+            </p>
+            <% if (!search && !group && !favorites) { %>
+                <a href="/contacts/new" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium inline-flex items-center">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add Your First Contact
+                </a>
+            <% } %>
+        </div>
+    <% } %>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Showing <%= (currentPage - 1) * 20 + 1 %> to <%= Math.min(currentPage * 20, totalContacts) %> of <%= totalContacts %> contacts
+                </div>
+                
+                <div class="flex space-x-2">
+                    <% if (hasPrevPage) { %>
+                        <a href="?page=<%= prevPage %>&search=<%= search %>&group=<%= group %>&sort=<%= sort %>&order=<%= order %>&favorites=<%= favorites %>" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Previous
+                        </a>
+                    <% } %>
+                    
+                    <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) { %>
+                        <a href="?page=<%= i %>&search=<%= search %>&group=<%= group %>&sort=<%= sort %>&order=<%= order %>&favorites=<%= favorites %>" 
+                           class="px-3 py-2 text-sm font-medium <%= i === currentPage ? 'text-primary-600 bg-primary-50 border-primary-500' : 'text-gray-500 bg-white border-gray-300 hover:bg-gray-50' %> border rounded-md">
+                            <%= i %>
+                        </a>
+                    <% } %>
+                    
+                    <% if (hasNextPage) { %>
+                        <a href="?page=<%= nextPage %>&search=<%= search %>&group=<%= group %>&sort=<%= sort %>&order=<%= order %>&favorites=<%= favorites %>" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Next
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<!-- Import Modal -->
+<div id="importModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-gray-900">Import Contacts</h3>
+                <button onclick="closeImportModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="importForm" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label for="importFile" class="block text-sm font-medium text-gray-700 mb-2">
+                        Select CSV File
+                    </label>
+                    <input type="file" id="importFile" name="importFile" accept=".csv" required
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">
+                        CSV should have columns: firstName, lastName, phone, email, company, etc.
+                    </p>
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeImportModal()" 
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg">
+                        Import
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Toggle favorite status
+async function toggleFavorite(contactId) {
+    try {
+        const response = await fetch(`/contacts/${contactId}/favorite`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            location.reload(); // Simple reload for now
+        }
+    } catch (error) {
+        console.error('Error toggling favorite:', error);
+    }
+}
+
+// Import modal functions
+function openImportModal() {
+    document.getElementById('importModal').classList.remove('hidden');
+    document.getElementById('importModal').classList.add('flex');
+}
+
+function closeImportModal() {
+    document.getElementById('importModal').classList.add('hidden');
+    document.getElementById('importModal').classList.remove('flex');
+}
+
+// Handle import form submission
+document.getElementById('importForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData();
+    const fileInput = document.getElementById('importFile');
+    formData.append('importFile', fileInput.files[0]);
+    
+    try {
+        const response = await fetch('/contacts/import/csv', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            alert(`Import completed! ${result.imported} contacts imported, ${result.skipped} skipped.`);
+            closeImportModal();
+            location.reload();
+        } else {
+            alert('Import failed: ' + (result.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Import error:', error);
+        alert('Import failed. Please try again.');
+    }
+});
+</script>

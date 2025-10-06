@@ -1,0 +1,508 @@
+<% layout('layouts/main') -%>
+
+<div class="fade-in">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">
+                    <i class="fas fa-project-diagram text-primary-600 mr-2"></i>
+                    Contact Network
+                </h1>
+                <p class="text-gray-600">
+                    Interactive visualization of your contact relationships
+                </p>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="resetZoom()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium">
+                    <i class="fas fa-search-minus mr-2"></i>
+                    Reset Zoom
+                </button>
+                <button onclick="toggleLabels()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium">
+                    <i class="fas fa-tag mr-2"></i>
+                    Toggle Labels
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Visualization -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Relationship Map</h2>
+            <div class="flex items-center space-x-4">
+                <!-- Filter Controls -->
+                <div class="flex items-center space-x-2">
+                    <label for="groupFilter" class="text-sm font-medium text-gray-700">Filter by Group:</label>
+                    <select id="groupFilter" onchange="filterByGroup(this.value)" 
+                            class="border border-gray-300 rounded px-3 py-1 text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option value="">All Groups</option>
+                        <option value="family">Family</option>
+                        <option value="friends">Friends</option>
+                        <option value="work">Work</option>
+                        <option value="business">Business</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="flex items-center space-x-2">
+                    <label for="layoutType" class="text-sm font-medium text-gray-700">Layout:</label>
+                    <select id="layoutType" onchange="changeLayout(this.value)"
+                            class="border border-gray-300 rounded px-3 py-1 text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option value="force">Force Layout</option>
+                        <option value="circular">Circular</option>
+                        <option value="hierarchical">Hierarchical</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SVG Container -->
+        <div id="networkContainer" class="w-full" style="height: 600px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+            <svg id="networkSvg" width="100%" height="100%"></svg>
+        </div>
+        
+        <!-- Legend -->
+        <div class="mt-4 flex flex-wrap items-center justify-center space-x-6 text-sm">
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-blue-500"></div>
+                <span class="text-gray-600">Family</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-green-500"></div>
+                <span class="text-gray-600">Friends</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-purple-500"></div>
+                <span class="text-gray-600">Work</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-orange-500"></div>
+                <span class="text-gray-600">Business</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-red-500"></div>
+                <span class="text-gray-600">Emergency</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-gray-500"></div>
+                <span class="text-gray-600">Other</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Network Stats</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Total Nodes:</span>
+                    <span class="font-medium" id="totalNodes">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Connections:</span>
+                    <span class="font-medium" id="totalConnections">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Avg. Connections:</span>
+                    <span class="font-medium" id="avgConnections">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Density:</span>
+                    <span class="font-medium" id="networkDensity">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Top Connectors</h3>
+            <div id="topConnectors" class="space-y-2">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Group Distribution</h3>
+            <div id="groupDistribution" class="space-y-2">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Details Modal -->
+<div id="contactModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-gray-900" id="modalTitle">Contact Details</h3>
+                <button onclick="closeContactModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalContent">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="closeContactModal()" 
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                    Close
+                </button>
+                <a id="viewContactBtn" href="#" 
+                   class="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg">
+                    View Full Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Network data from server
+const contactsData = <%- contacts %>;
+
+// D3.js Network Visualization
+let svg, simulation, nodes, links, showLabels = true;
+let currentFilter = '';
+let currentLayout = 'force';
+
+// Color mapping for groups
+const groupColors = {
+    family: '#3B82F6',    // Blue
+    friends: '#10B981',   // Green
+    work: '#8B5CF6',      // Purple
+    business: '#F59E0B',  // Orange
+    emergency: '#EF4444', // Red
+    other: '#6B7280'      // Gray
+};
+
+// Initialize the network visualization
+function initNetwork() {
+    const container = document.getElementById('networkContainer');
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    
+    svg = d3.select('#networkSvg')
+        .attr('width', width)
+        .attr('height', height);
+    
+    // Clear any existing content
+    svg.selectAll('*').remove();
+    
+    // Create zoom behavior
+    const zoom = d3.zoom()
+        .scaleExtent([0.1, 4])
+        .on('zoom', (event) => {
+            svg.select('g').attr('transform', event.transform);
+        });
+    
+    svg.call(zoom);
+    
+    // Create main group
+    const g = svg.append('g');
+    
+    // Process data
+    const processedData = processContactData(contactsData);
+    
+    // Create simulation
+    simulation = d3.forceSimulation(processedData.nodes)
+        .force('link', d3.forceLink(processedData.links).id(d => d.id).distance(100))
+        .force('charge', d3.forceManyBody().strength(-300))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collision', d3.forceCollide().radius(30));
+    
+    // Create links
+    const link = g.append('g')
+        .attr('class', 'links')
+        .selectAll('line')
+        .data(processedData.links)
+        .enter().append('line')
+        .attr('stroke', '#999')
+        .attr('stroke-opacity', 0.6)
+        .attr('stroke-width', 2);
+    
+    // Create nodes
+    const node = g.append('g')
+        .attr('class', 'nodes')
+        .selectAll('circle')
+        .data(processedData.nodes)
+        .enter().append('circle')
+        .attr('r', d => Math.max(8, Math.min(20, d.connections * 2)))
+        .attr('fill', d => getNodeColor(d))
+        .attr('stroke', '#fff')
+        .attr('stroke-width', 2)
+        .style('cursor', 'pointer')
+        .on('click', (event, d) => showContactModal(d))
+        .call(d3.drag()
+            .on('start', dragstarted)
+            .on('drag', dragged)
+            .on('end', dragended));
+    
+    // Add labels
+    const label = g.append('g')
+        .attr('class', 'labels')
+        .selectAll('text')
+        .data(processedData.nodes)
+        .enter().append('text')
+        .text(d => d.name)
+        .attr('font-size', '12px')
+        .attr('font-family', 'Inter, sans-serif')
+        .attr('fill', '#374151')
+        .attr('text-anchor', 'middle')
+        .attr('dy', '.35em')
+        .style('pointer-events', 'none')
+        .style('user-select', 'none');
+    
+    // Update positions on tick
+    simulation.on('tick', () => {
+        link
+            .attr('x1', d => d.source.x)
+            .attr('y1', d => d.source.y)
+            .attr('x2', d => d.target.x)
+            .attr('y2', d => d.target.y);
+        
+        node
+            .attr('cx', d => d.x)
+            .attr('cy', d => d.y);
+        
+        label
+            .attr('x', d => d.x)
+            .attr('y', d => d.y + 25);
+    });
+    
+    // Store references for later use
+    window.networkElements = { link, node, label };
+    
+    // Update statistics
+    updateNetworkStats(processedData);
+}
+
+// Process contact data for network visualization
+function processContactData(contacts) {
+    const nodes = [];
+    const links = [];
+    const nodeMap = new Map();
+    
+    // Create nodes
+    contacts.forEach((contact, index) => {
+        const node = {
+            id: contact._id || index,
+            name: `${contact.firstName} ${contact.lastName}`,
+            groups: contact.groups || ['other'],
+            company: contact.company,
+            tags: contact.tags || [],
+            connections: 0,
+            data: contact
+        };
+        nodes.push(node);
+        nodeMap.set(node.id, node);
+    });
+    
+    // Create links based on shared attributes
+    for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+            const nodeA = nodes[i];
+            const nodeB = nodes[j];
+            
+            // Check for connections
+            let connectionStrength = 0;
+            
+            // Same company
+            if (nodeA.company && nodeB.company && nodeA.company === nodeB.company) {
+                connectionStrength += 3;
+            }
+            
+            // Shared groups
+            const sharedGroups = nodeA.groups.filter(group => nodeB.groups.includes(group));
+            connectionStrength += sharedGroups.length * 2;
+            
+            // Shared tags
+            const sharedTags = nodeA.tags.filter(tag => nodeB.tags.includes(tag));
+            connectionStrength += sharedTags.length;
+            
+            // Create link if there's a connection
+            if (connectionStrength > 0) {
+                links.push({
+                    source: nodeA.id,
+                    target: nodeB.id,
+                    strength: connectionStrength
+                });
+                nodeA.connections++;
+                nodeB.connections++;
+            }
+        }
+    }
+    
+    return { nodes, links };
+}
+
+// Get node color based on primary group
+function getNodeColor(node) {
+    const primaryGroup = node.groups[0] || 'other';
+    return groupColors[primaryGroup] || groupColors.other;
+}
+
+// Drag functions
+function dragstarted(event, d) {
+    if (!event.active) simulation.alphaTarget(0.3).restart();
+    d.fx = d.x;
+    d.fy = d.y;
+}
+
+function dragged(event, d) {
+    d.fx = event.x;
+    d.fy = event.y;
+}
+
+function dragended(event, d) {
+    if (!event.active) simulation.alphaTarget(0);
+    d.fx = null;
+    d.fy = null;
+}
+
+// Show contact modal
+function showContactModal(nodeData) {
+    const modal = document.getElementById('contactModal');
+    const title = document.getElementById('modalTitle');
+    const content = document.getElementById('modalContent');
+    const viewBtn = document.getElementById('viewContactBtn');
+    
+    title.textContent = nodeData.name;
+    viewBtn.href = `/contacts/${nodeData.id}`;
+    
+    content.innerHTML = `
+        <div class="space-y-3">
+            <div>
+                <span class="text-sm font-medium text-gray-500">Groups:</span>
+                <div class="mt-1">
+                    ${nodeData.groups.map(group => 
+                        `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 mr-2">
+                            ${group.charAt(0).toUpperCase() + group.slice(1)}
+                        </span>`
+                    ).join('')}
+                </div>
+            </div>
+            ${nodeData.company ? `
+                <div>
+                    <span class="text-sm font-medium text-gray-500">Company:</span>
+                    <p class="text-gray-900">${nodeData.company}</p>
+                </div>
+            ` : ''}
+            <div>
+                <span class="text-sm font-medium text-gray-500">Connections:</span>
+                <p class="text-gray-900">${nodeData.connections} contacts</p>
+            </div>
+            ${nodeData.tags.length > 0 ? `
+                <div>
+                    <span class="text-sm font-medium text-gray-500">Tags:</span>
+                    <div class="mt-1">
+                        ${nodeData.tags.map(tag => 
+                            `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mr-2">
+                                #${tag}
+                            </span>`
+                        ).join('')}
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+// Close contact modal
+function closeContactModal() {
+    const modal = document.getElementById('contactModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+// Filter by group
+function filterByGroup(group) {
+    currentFilter = group;
+    // Implement filtering logic here
+    console.log('Filtering by group:', group);
+}
+
+// Change layout
+function changeLayout(layout) {
+    currentLayout = layout;
+    // Implement layout change logic here
+    console.log('Changing layout to:', layout);
+}
+
+// Toggle labels
+function toggleLabels() {
+    showLabels = !showLabels;
+    if (window.networkElements) {
+        window.networkElements.label.style('display', showLabels ? 'block' : 'none');
+    }
+}
+
+// Reset zoom
+function resetZoom() {
+    if (svg) {
+        svg.transition().duration(750).call(
+            d3.zoom().transform,
+            d3.zoomIdentity
+        );
+    }
+}
+
+// Update network statistics
+function updateNetworkStats(data) {
+    document.getElementById('totalNodes').textContent = data.nodes.length;
+    document.getElementById('totalConnections').textContent = data.links.length;
+    
+    const avgConnections = data.nodes.length > 0 ? 
+        (data.links.length * 2 / data.nodes.length).toFixed(1) : 0;
+    document.getElementById('avgConnections').textContent = avgConnections;
+    
+    const maxPossibleConnections = data.nodes.length * (data.nodes.length - 1) / 2;
+    const density = maxPossibleConnections > 0 ? 
+        ((data.links.length / maxPossibleConnections) * 100).toFixed(1) : 0;
+    document.getElementById('networkDensity').textContent = density + '%';
+    
+    // Update top connectors
+    const sortedNodes = [...data.nodes].sort((a, b) => b.connections - a.connections);
+    const topConnectorsHtml = sortedNodes.slice(0, 5).map(node => `
+        <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-900">${node.name}</span>
+            <span class="text-sm font-medium text-primary-600">${node.connections}</span>
+        </div>
+    `).join('');
+    document.getElementById('topConnectors').innerHTML = topConnectorsHtml;
+    
+    // Update group distribution
+    const groupCounts = {};
+    data.nodes.forEach(node => {
+        node.groups.forEach(group => {
+            groupCounts[group] = (groupCounts[group] || 0) + 1;
+        });
+    });
+    
+    const groupDistributionHtml = Object.entries(groupCounts).map(([group, count]) => `
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-3 h-3 rounded-full" style="background-color: ${groupColors[group] || groupColors.other}"></div>
+                <span class="text-sm text-gray-900">${group.charAt(0).toUpperCase() + group.slice(1)}</span>
+            </div>
+            <span class="text-sm font-medium text-gray-600">${count}</span>
+        </div>
+    `).join('');
+    document.getElementById('groupDistribution').innerHTML = groupDistributionHtml;
+}
+
+// Initialize network on page load
+document.addEventListener('DOMContentLoaded', () => {
+    initNetwork();
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        setTimeout(initNetwork, 100);
+    });
+});
+</script>
