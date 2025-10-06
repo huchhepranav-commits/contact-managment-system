@@ -1,0 +1,44 @@
+{
+  "name": "next-gen-contact-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Next-Gen AI-Powered Contact Management System (Express, MongoDB, EJS, Bootstrap)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "seed": "node seeds/sampleContacts.js"
+  },
+  "keywords": [
+    "contacts",
+    "crm",
+    "express",
+    "mongoose",
+    "ejs",
+    "bootstrap"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "csv-parse": "^5.5.6",
+    "csv-stringify": "^6.5.1",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "express-ejs-layouts": "^2.5.1",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.7.0",
+    "mongoose-field-encryption": "^5.1.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "node-cron": "^3.0.3",
+    "vcards-js": "^2.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}
