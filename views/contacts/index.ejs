@@ -1,0 +1,257 @@
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h2 class="text-3xl font-bold text-gray-800">Contacts</h2>
+      <p class="text-gray-600 mt-1">Manage your network effectively</p>
+    </div>
+  </div>
+  
+  <!-- Filters & Search -->
+  <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <!-- Search -->
+      <div class="col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Type to search contacts..." 
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+        >
+      </div>
+      
+      <!-- Tag Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Filter by Tag</label>
+        <select id="tagFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+          <option value="all">All Tags</option>
+          <option value="Family" <%= filters.tag === 'Family' ? 'selected' : '' %>>Family</option>
+          <option value="Work" <%= filters.tag === 'Work' ? 'selected' : '' %>>Work</option>
+          <option value="Friends" <%= filters.tag === 'Friends' ? 'selected' : '' %>>Friends</option>
+          <option value="Business" <%= filters.tag === 'Business' ? 'selected' : '' %>>Business</option>
+          <option value="Emergency" <%= filters.tag === 'Emergency' ? 'selected' : '' %>>Emergency</option>
+          <option value="VIP" <%= filters.tag === 'VIP' ? 'selected' : '' %>>VIP</option>
+        </select>
+      </div>
+      
+      <!-- Sort -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Sort By</label>
+        <select id="sortFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+          <option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>>Name (A-Z)</option>
+          <option value="recent" <%= filters.sort === 'recent' ? 'selected' : '' %>>Recently Added</option>
+          <option value="healthScore" <%= filters.sort === 'healthScore' ? 'selected' : '' %>>Health Score</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button id="filterFavorites" class="px-4 py-2 rounded-full border <%= filters.favorite === 'true' ? 'bg-yellow-100 border-yellow-500 text-yellow-700' : 'border-gray-300 text-gray-700' %> hover:bg-yellow-50">
+        <i class="fas fa-star"></i> Favorites Only
+      </button>
+      <button id="filterVerified" class="px-4 py-2 rounded-full border <%= filters.verified === 'true' ? 'bg-green-100 border-green-500 text-green-700' : 'border-gray-300 text-gray-700' %> hover:bg-green-50">
+        <i class="fas fa-check-circle"></i> Verified Only
+      </button>
+    </div>
+  </div>
+  
+  <!-- Contacts Grid -->
+  <div id="contactsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% if (contacts.length === 0) { %>
+      <div class="col-span-full text-center py-12">
+        <i class="fas fa-users text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-600">No contacts found</h3>
+        <p class="text-gray-500 mt-2">Start by adding your first contact!</p>
+        <a href="/contacts/new" class="mt-4 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+          <i class="fas fa-plus"></i> Add Contact
+        </a>
+      </div>
+    <% } else { %>
+      <% contacts.forEach(contact => { %>
+        <div class="contact-card bg-white rounded-lg shadow-md overflow-hidden" data-contact='<%- JSON.stringify(contact) %>'>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center">
+                <img 
+                  src="<%= contact.profilePhoto || '/images/default-avatar.png' %>" 
+                  alt="<%= contact.firstName %>" 
+                  class="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
+                >
+                <div class="ml-4">
+                  <h3 class="text-lg font-semibold text-gray-800">
+                    <%= contact.firstName %> <%= contact.lastName || '' %>
+                    <% if (contact.isVerified) { %>
+                      <i class="fas fa-check-circle text-blue-500 text-sm" title="Verified"></i>
+                    <% } %>
+                  </h3>
+                  <% if (contact.company) { %>
+                    <p class="text-sm text-gray-600"><%= contact.company %></p>
+                  <% } %>
+                </div>
+              </div>
+              
+              <button onclick="toggleFavorite('<%= contact._id %>', this)" class="text-2xl <%= contact.isFavorite ? 'text-yellow-500' : 'text-gray-300' %> hover:text-yellow-500 transition">
+                <i class="fas fa-star"></i>
+              </button>
+            </div>
+            
+            <div class="space-y-2 mb-4">
+              <div class="flex items-center text-gray-600">
+                <i class="fas fa-phone w-5"></i>
+                <span class="ml-2 text-sm"><%= contact.phone %></span>
+              </div>
+              <% if (contact.email) { %>
+                <div class="flex items-center text-gray-600">
+                  <i class="fas fa-envelope w-5"></i>
+                  <span class="ml-2 text-sm"><%= contact.email %></span>
+                </div>
+              <% } %>
+              <% if (contact.address && contact.address.city) { %>
+                <div class="flex items-center text-gray-600">
+                  <i class="fas fa-map-marker-alt w-5"></i>
+                  <span class="ml-2 text-sm"><%= contact.address.city %><% if (contact.address.state) { %>, <%= contact.address.state %><% } %></span>
+                </div>
+              <% } %>
+            </div>
+            
+            <!-- Tags -->
+            <% if (contact.tags && contact.tags.length > 0) { %>
+              <div class="flex flex-wrap gap-1 mb-4">
+                <% contact.tags.forEach(tag => { %>
+                  <span class="badge bg-blue-100 text-blue-700"><%= tag %></span>
+                <% }); %>
+              </div>
+            <% } %>
+            
+            <!-- Health Score -->
+            <div class="mb-4">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-600">Health Score</span>
+                <span class="text-xs font-semibold <%= contact.healthScore >= 70 ? 'text-green-600' : contact.healthScore >= 40 ? 'text-yellow-600' : 'text-red-600' %>">
+                  <%= contact.healthScore %>%
+                </span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="<%= contact.healthScore >= 70 ? 'bg-green-500' : contact.healthScore >= 40 ? 'bg-yellow-500' : 'bg-red-500' %> h-2 rounded-full" style="width: <%= contact.healthScore %>%"></div>
+              </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="flex gap-2">
+              <a href="/contacts/<%= contact._id %>" class="flex-1 text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-eye"></i> View
+              </a>
+              <a href="/contacts/<%= contact._id %>/edit" class="flex-1 text-center bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                <i class="fas fa-edit"></i> Edit
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    <% } %>
+  </div>
+  
+  <div id="noResults" class="hidden text-center py-12">
+    <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+    <h3 class="text-xl font-semibold text-gray-600">No contacts match your search</h3>
+    <p class="text-gray-500 mt-2">Try adjusting your filters or search terms</p>
+  </div>
+</div>
+
+<script>
+  // Fuse.js Search
+  const contacts = [
+    <% contacts.forEach((contact, index) => { %>
+      {
+        id: '<%= contact._id %>',
+        firstName: '<%= contact.firstName %>',
+        lastName: '<%= contact.lastName || "" %>',
+        company: '<%= contact.company || "" %>',
+        phone: '<%= contact.phone %>',
+        email: '<%= contact.email || "" %>',
+        tags: <%= JSON.stringify(contact.tags) %>,
+        city: '<%= contact.address && contact.address.city || "" %>'
+      }<%= index < contacts.length - 1 ? ',' : '' %>
+    <% }); %>
+  ];
+  
+  const fuse = new Fuse(contacts, {
+    keys: ['firstName', 'lastName', 'company', 'phone', 'email', 'tags', 'city'],
+    threshold: 0.3
+  });
+  
+  const searchInput = document.getElementById('searchInput');
+  const contactCards = document.querySelectorAll('.contact-card');
+  const noResults = document.getElementById('noResults');
+  const contactsContainer = document.getElementById('contactsContainer');
+  
+  searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.trim();
+    
+    if (query === '') {
+      contactCards.forEach(card => card.style.display = 'block');
+      noResults.classList.add('hidden');
+      return;
+    }
+    
+    const results = fuse.search(query);
+    const resultIds = results.map(r => r.item.id);
+    
+    let visibleCount = 0;
+    contactCards.forEach(card => {
+      const contactData = JSON.parse(card.getAttribute('data-contact'));
+      if (resultIds.includes(contactData._id)) {
+        card.style.display = 'block';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    
+    if (visibleCount === 0) {
+      noResults.classList.remove('hidden');
+    } else {
+      noResults.classList.add('hidden');
+    }
+  });
+  
+  // Filter handlers
+  document.getElementById('tagFilter').addEventListener('change', function() {
+    const tag = this.value;
+    const url = new URL(window.location);
+    if (tag === 'all') {
+      url.searchParams.delete('tag');
+    } else {
+      url.searchParams.set('tag', tag);
+    }
+    window.location = url;
+  });
+  
+  document.getElementById('sortFilter').addEventListener('change', function() {
+    const sort = this.value;
+    const url = new URL(window.location);
+    url.searchParams.set('sort', sort);
+    window.location = url;
+  });
+  
+  document.getElementById('filterFavorites').addEventListener('click', function() {
+    const url = new URL(window.location);
+    if (url.searchParams.get('favorite') === 'true') {
+      url.searchParams.delete('favorite');
+    } else {
+      url.searchParams.set('favorite', 'true');
+    }
+    window.location = url;
+  });
+  
+  document.getElementById('filterVerified').addEventListener('click', function() {
+    const url = new URL(window.location);
+    if (url.searchParams.get('verified') === 'true') {
+      url.searchParams.delete('verified');
+    } else {
+      url.searchParams.set('verified', 'true');
+    }
+    window.location = url;
+  });
+</script>

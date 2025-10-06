@@ -1,0 +1,253 @@
+<div class="max-w-7xl mx-auto">
+  <div class="mb-6">
+    <h2 class="text-3xl font-bold text-gray-800">Dashboard</h2>
+    <p class="text-gray-600 mt-1">Overview of your contact network</p>
+  </div>
+  
+  <!-- Statistics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-blue-100 text-sm font-medium">Total Contacts</p>
+          <h3 class="text-3xl font-bold mt-2"><%= stats.total %></h3>
+        </div>
+        <div class="bg-blue-400 bg-opacity-30 rounded-full p-4">
+          <i class="fas fa-users text-3xl"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg shadow-lg p-6 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-yellow-100 text-sm font-medium">Favorites</p>
+          <h3 class="text-3xl font-bold mt-2"><%= stats.favorites %></h3>
+        </div>
+        <div class="bg-yellow-400 bg-opacity-30 rounded-full p-4">
+          <i class="fas fa-star text-3xl"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-green-100 text-sm font-medium">Verified</p>
+          <h3 class="text-3xl font-bold mt-2"><%= stats.verified %></h3>
+        </div>
+        <div class="bg-green-400 bg-opacity-30 rounded-full p-4">
+          <i class="fas fa-check-circle text-3xl"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-purple-100 text-sm font-medium">With Photos</p>
+          <h3 class="text-3xl font-bold mt-2"><%= stats.withPhotos %></h3>
+        </div>
+        <div class="bg-purple-400 bg-opacity-30 rounded-full p-4">
+          <i class="fas fa-image text-3xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Charts Row -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Tag Distribution Chart -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-xl font-bold text-gray-800 mb-4">
+        <i class="fas fa-chart-pie text-blue-600"></i> Contacts by Tag
+      </h3>
+      <canvas id="tagChart"></canvas>
+    </div>
+    
+    <!-- City Distribution Chart -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-xl font-bold text-gray-800 mb-4">
+        <i class="fas fa-chart-bar text-green-600"></i> Contacts by City
+      </h3>
+      <canvas id="cityChart"></canvas>
+    </div>
+  </div>
+  
+  <!-- Health Score Distribution -->
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h3 class="text-xl font-bold text-gray-800 mb-4">
+      <i class="fas fa-heartbeat text-red-600"></i> Contact Health Score Distribution
+    </h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+      <div class="text-center p-4 bg-green-50 rounded-lg">
+        <div class="text-3xl font-bold text-green-600"><%= healthScoreDistribution.excellent %></div>
+        <div class="text-sm text-gray-600 mt-1">Excellent (80-100)</div>
+      </div>
+      <div class="text-center p-4 bg-blue-50 rounded-lg">
+        <div class="text-3xl font-bold text-blue-600"><%= healthScoreDistribution.good %></div>
+        <div class="text-sm text-gray-600 mt-1">Good (60-79)</div>
+      </div>
+      <div class="text-center p-4 bg-yellow-50 rounded-lg">
+        <div class="text-3xl font-bold text-yellow-600"><%= healthScoreDistribution.average %></div>
+        <div class="text-sm text-gray-600 mt-1">Average (40-59)</div>
+      </div>
+      <div class="text-center p-4 bg-red-50 rounded-lg">
+        <div class="text-3xl font-bold text-red-600"><%= healthScoreDistribution.poor %></div>
+        <div class="text-sm text-gray-600 mt-1">Poor (0-39)</div>
+      </div>
+    </div>
+    <canvas id="healthScoreChart"></canvas>
+  </div>
+  
+  <!-- Upcoming Birthdays -->
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h3 class="text-xl font-bold text-gray-800 mb-4">
+      <i class="fas fa-birthday-cake text-pink-600"></i> Upcoming Birthdays (Next 30 Days)
+    </h3>
+    <% if (upcomingBirthdays.length > 0) { %>
+      <div class="space-y-3">
+        <% upcomingBirthdays.forEach(contact => { 
+          const bday = new Date(contact.birthday);
+          const today = new Date();
+          const thisYearBday = new Date(today.getFullYear(), bday.getMonth(), bday.getDate());
+          const daysUntil = Math.ceil((thisYearBday - today) / (1000 * 60 * 60 * 24));
+        %>
+          <div class="flex items-center justify-between p-3 bg-pink-50 rounded-lg border border-pink-200">
+            <div class="flex items-center gap-3">
+              <img src="<%= contact.profilePhoto || '/images/default-avatar.png' %>" alt="<%= contact.firstName %>" class="w-12 h-12 rounded-full object-cover">
+              <div>
+                <h4 class="font-semibold text-gray-800"><%= contact.firstName %> <%= contact.lastName || '' %></h4>
+                <p class="text-sm text-gray-600">
+                  <%= new Date(contact.birthday).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) %>
+                </p>
+              </div>
+            </div>
+            <div class="text-right">
+              <% if (daysUntil === 0) { %>
+                <span class="badge bg-pink-500 text-white">Today! 🎉</span>
+              <% } else if (daysUntil === 1) { %>
+                <span class="badge bg-pink-400 text-white">Tomorrow</span>
+              <% } else { %>
+                <span class="badge bg-pink-200 text-pink-800">In <%= daysUntil %> days</span>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p class="text-gray-500 text-center py-8">No upcoming birthdays in the next 30 days</p>
+    <% } %>
+  </div>
+  
+  <!-- Recent Contacts -->
+  <div class="bg-white rounded-lg shadow-md p-6">
+    <h3 class="text-xl font-bold text-gray-800 mb-4">
+      <i class="fas fa-clock text-orange-600"></i> Recently Added
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <% recentContacts.forEach(contact => { %>
+        <a href="/contacts/<%= contact._id %>" class="block p-4 border border-gray-200 rounded-lg hover:shadow-lg transition text-center">
+          <img src="<%= contact.profilePhoto || '/images/default-avatar.png' %>" alt="<%= contact.firstName %>" class="w-16 h-16 rounded-full mx-auto mb-2 object-cover">
+          <h4 class="font-semibold text-gray-800 text-sm truncate"><%= contact.firstName %> <%= contact.lastName || '' %></h4>
+          <p class="text-xs text-gray-500"><%= contact.company || 'No company' %></p>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tag Distribution Chart
+  const tagCtx = document.getElementById('tagChart').getContext('2d');
+  new Chart(tagCtx, {
+    type: 'doughnut',
+    data: {
+      labels: <%= JSON.stringify(Object.keys(tagDistribution)) %>,
+      datasets: [{
+        data: <%= JSON.stringify(Object.values(tagDistribution)) %>,
+        backgroundColor: [
+          '#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom'
+        }
+      }
+    }
+  });
+  
+  // City Distribution Chart
+  const cityCtx = document.getElementById('cityChart').getContext('2d');
+  const cityData = <%= JSON.stringify(cityDistribution) %>;
+  const topCities = Object.entries(cityData)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
+  
+  new Chart(cityCtx, {
+    type: 'bar',
+    data: {
+      labels: topCities.map(c => c[0]),
+      datasets: [{
+        label: 'Contacts',
+        data: topCities.map(c => c[1]),
+        backgroundColor: '#10b981'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        }
+      }
+    }
+  });
+  
+  // Health Score Distribution Chart
+  const healthCtx = document.getElementById('healthScoreChart').getContext('2d');
+  new Chart(healthCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Poor (0-39)', 'Average (40-59)', 'Good (60-79)', 'Excellent (80-100)'],
+      datasets: [{
+        label: 'Number of Contacts',
+        data: [
+          <%= healthScoreDistribution.poor %>,
+          <%= healthScoreDistribution.average %>,
+          <%= healthScoreDistribution.good %>,
+          <%= healthScoreDistribution.excellent %>
+        ],
+        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        }
+      }
+    }
+  });
+</script>

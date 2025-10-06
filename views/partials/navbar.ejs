@@ -1,0 +1,40 @@
+<nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <div class="flex items-center">
+        <button id="sidebarToggle" class="lg:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+        <h1 class="ml-2 text-2xl font-bold text-blue-600">
+          <i class="fas fa-address-book"></i> Contact Manager
+        </h1>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <!-- Search -->
+        <div class="hidden md:block relative">
+          <input 
+            type="text" 
+            id="globalSearch" 
+            placeholder="Search contacts..." 
+            class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+          <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+        </div>
+        
+        <!-- Quick Actions -->
+        <a href="/contacts/new" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+          <i class="fas fa-plus"></i> <span class="hidden sm:inline">Add Contact</span>
+        </a>
+        
+        <!-- Notifications -->
+        <button class="relative p-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+          <i class="fas fa-bell text-xl"></i>
+          <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="h-16"></div> <!-- Spacer for fixed navbar -->
