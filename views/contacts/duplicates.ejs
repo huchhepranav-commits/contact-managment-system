@@ -1,0 +1,157 @@
+<div class="space-y-8">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm rounded-lg p-6">
+        <h1 class="text-3xl font-bold text-gray-900">Duplicate Contacts</h1>
+        <p class="mt-2 text-gray-600">AI-powered duplicate detection to help clean up your contacts</p>
+    </div>
+
+    <% if (duplicates && duplicates.length > 0) { %>
+        <!-- Duplicates List -->
+        <div class="space-y-6">
+            <% duplicates.forEach((duplicate, index) => { %>
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-medium text-gray-900">Potential Duplicates</h3>
+                                <p class="text-sm text-gray-500">Similarity Score: <span class="font-semibold text-orange-600"><%= duplicate.similarity %>%</span></p>
+                            </div>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
+                                <%= duplicate.similarity %>% Match
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Contact 1 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <h4 class="font-medium text-gray-900 mb-3">Contact 1</h4>
+                                <div class="space-y-2 text-sm">
+                                    <p><span class="font-medium">Name:</span> <%= duplicate.contact1.name %></p>
+                                    <% if (duplicate.contact1.email) { %>
+                                        <p><span class="font-medium">Email:</span> <%= duplicate.contact1.email %></p>
+                                    <% } %>
+                                    <% if (duplicate.contact1.phone) { %>
+                                        <p><span class="font-medium">Phone:</span> <%= duplicate.contact1.phone %></p>
+                                    <% } %>
+                                </div>
+                                <div class="mt-4 space-x-2">
+                                    <a href="/contacts/<%= duplicate.contact1.id %>" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View</a>
+                                    <a href="/contacts/<%= duplicate.contact1.id %>/edit" class="text-gray-600 hover:text-gray-800 text-sm font-medium">Edit</a>
+                                </div>
+                            </div>
+
+                            <!-- Contact 2 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <h4 class="font-medium text-gray-900 mb-3">Contact 2</h4>
+                                <div class="space-y-2 text-sm">
+                                    <p><span class="font-medium">Name:</span> <%= duplicate.contact2.name %></p>
+                                    <% if (duplicate.contact2.email) { %>
+                                        <p><span class="font-medium">Email:</span> <%= duplicate.contact2.email %></p>
+                                    <% } %>
+                                    <% if (duplicate.contact2.phone) { %>
+                                        <p><span class="font-medium">Phone:</span> <%= duplicate.contact2.phone %></p>
+                                    <% } %>
+                                </div>
+                                <div class="mt-4 space-x-2">
+                                    <a href="/contacts/<%= duplicate.contact2.id %>" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View</a>
+                                    <a href="/contacts/<%= duplicate.contact2.id %>/edit" class="text-gray-600 hover:text-gray-800 text-sm font-medium">Edit</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-6 flex justify-between items-center">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-info-circle text-blue-500 mr-1"></i>
+                                Review both contacts and merge the information you want to keep
+                            </div>
+                            <div class="space-x-3">
+                                <button onclick="mergeContacts('<%= duplicate.contact1.id %>', '<%= duplicate.contact2.id %>')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
+                                    <i class="fas fa-compress-alt mr-2"></i>
+                                    Merge Contacts
+                                </button>
+                                <button onclick="dismissDuplicate('<%= index %>')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium">
+                                    <i class="fas fa-times mr-2"></i>
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <!-- No Duplicates -->
+        <div class="bg-white shadow-sm rounded-lg p-12 text-center">
+            <i class="fas fa-check-circle text-6xl text-green-400 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No Duplicates Found</h3>
+            <p class="text-gray-500 mb-6">Great! Your contact list is clean and organized.</p>
+            <div class="flex justify-center space-x-4">
+                <a href="/contacts" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
+                    <i class="fas fa-users mr-2"></i>
+                    View Contacts
+                </a>
+                <a href="/contacts/new" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add Contact
+                </a>
+            </div>
+        </div>
+    <% } %>
+
+    <!-- Tips Section -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <h3 class="text-lg font-medium text-blue-900 mb-3">
+            <i class="fas fa-lightbulb text-blue-600 mr-2"></i>
+            Tips for Managing Duplicates
+        </h3>
+        <ul class="text-sm text-blue-800 space-y-2">
+            <li>• Review each potential duplicate carefully before merging</li>
+            <li>• Choose the contact with the most complete information as the primary</li>
+            <li>• Update any missing information from the secondary contact before merging</li>
+            <li>• The system learns from your decisions to improve future detection</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    function mergeContacts(primaryId, duplicateId) {
+        if (confirm('Are you sure you want to merge these contacts? The duplicate contact will be marked as inactive.')) {
+            fetch(`/contacts/${primaryId}/merge`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    duplicateId: duplicateId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Contacts merged successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while merging contacts');
+            });
+        }
+    }
+
+    function dismissDuplicate(index) {
+        if (confirm('Are you sure you want to dismiss this duplicate suggestion?')) {
+            // In a real implementation, you'd send this to the server
+            // For now, we'll just remove it from the UI
+            const duplicateElement = document.querySelectorAll('.bg-white.shadow-sm')[index + 1]; // +1 for the header
+            if (duplicateElement) {
+                duplicateElement.remove();
+            }
+        }
+    }
+</script>
