@@ -1,0 +1,391 @@
+<div class="max-w-4xl mx-auto">
+    <!-- Contact Header -->
+    <div class="bg-white shadow-sm rounded-lg mb-6">
+        <div class="px-6 py-6">
+            <div class="flex items-start space-x-6">
+                <!-- Profile Photo -->
+                <div class="flex-shrink-0">
+                    <% if (contact.profilePhoto) { %>
+                        <img src="<%= contact.profilePhoto %>" alt="<%= contact.fullName %>" class="w-24 h-24 rounded-full object-cover">
+                    <% } else { %>
+                        <div class="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center">
+                            <span class="text-gray-600 text-2xl font-semibold">
+                                <%= contact.firstName.charAt(0) %><%= contact.lastName.charAt(0) %>
+                            </span>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <h1 class="text-3xl font-bold text-gray-900"><%= contact.fullName %></h1>
+                        <% if (contact.isFavorite) { %>
+                            <i class="fas fa-star text-yellow-400 text-xl" title="Favorite"></i>
+                        <% } %>
+                        <% if (contact.isVerified) { %>
+                            <i class="fas fa-check-circle text-blue-500 text-xl" title="Verified"></i>
+                        <% } %>
+                        <% if (contact.isSpam) { %>
+                            <i class="fas fa-exclamation-triangle text-red-500 text-xl" title="Spam"></i>
+                        <% } %>
+                        <% if (contact.isEmergencyContact) { %>
+                            <i class="fas fa-exclamation-circle text-red-500 text-xl" title="Emergency Contact"></i>
+                        <% } %>
+                    </div>
+
+                    <% if (contact.jobTitle || contact.company) { %>
+                        <p class="text-lg text-gray-600 mb-2">
+                            <% if (contact.jobTitle) { %>
+                                <%= contact.jobTitle %>
+                                <% if (contact.company) { %> at <% } %>
+                            <% } %>
+                            <%= contact.company || '' %>
+                        </p>
+                    <% } %>
+
+                    <% if (contact.groups && contact.groups.length > 0) { %>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <% contact.groups.forEach(group => { %>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                                    <%= group %>
+                                </span>
+                            <% }); %>
+                        </div>
+                    <% } %>
+
+                    <!-- Quick Actions -->
+                    <div class="flex space-x-3">
+                        <button onclick="toggleFavorite('<%= contact._id %>')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            <i class="fas fa-star <%= contact.isFavorite ? 'text-yellow-400' : 'text-gray-400' %> mr-2"></i>
+                            <%= contact.isFavorite ? 'Remove from Favorites' : 'Add to Favorites' %>
+                        </button>
+                        <a href="/contacts/<%= contact._id %>/edit" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            <i class="fas fa-edit mr-2"></i>
+                            Edit
+                        </a>
+                        <button onclick="reportSpam('<%= contact._id %>')" class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50">
+                            <i class="fas fa-flag mr-2"></i>
+                            Report Spam
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Details Tabs -->
+    <div class="bg-white shadow-sm rounded-lg">
+        <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8 px-6">
+                <button onclick="showTab('overview')" class="tab-button active whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-blue-500 text-blue-600">
+                    Overview
+                </button>
+                <button onclick="showTab('communication')" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    Communication
+                </button>
+                <button onclick="showTab('insights')" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    AI Insights
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-6">
+            <!-- Overview Tab -->
+            <div id="overview-tab" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Contact Information -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Contact Information</h3>
+                        <dl class="space-y-3">
+                            <% if (contact.email) { %>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Email</dt>
+                                    <dd class="text-sm text-gray-900">
+                                        <a href="mailto:<%= contact.email %>" class="text-blue-600 hover:text-blue-800">
+                                            <%= contact.email %>
+                                        </a>
+                                    </dd>
+                                </div>
+                            <% } %>
+                            <% if (contact.phone) { %>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Phone</dt>
+                                    <dd class="text-sm text-gray-900">
+                                        <a href="tel:<%= contact.phone %>" class="text-blue-600 hover:text-blue-800">
+                                            <%= contact.phone %>
+                                        </a>
+                                    </dd>
+                                </div>
+                            <% } %>
+                            <% if (contact.birthday) { %>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Birthday</dt>
+                                    <dd class="text-sm text-gray-900">
+                                        <%= new Date(contact.birthday).toLocaleDateString() %>
+                                        <% if (contact.age) { %>
+                                            <span class="text-gray-500">(<%= contact.age %> years old)</span>
+                                        <% } %>
+                                    </dd>
+                                </div>
+                            <% } %>
+                            <% if (contact.address && (contact.address.city || contact.address.state || contact.address.country)) { %>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Location</dt>
+                                    <dd class="text-sm text-gray-900">
+                                        <%= [contact.address.city, contact.address.state, contact.address.country].filter(Boolean).join(', ') %>
+                                    </dd>
+                                </div>
+                            <% } %>
+                        </dl>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Additional Information</h3>
+                        <dl class="space-y-3">
+                            <% if (contact.notes) { %>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Notes</dt>
+                                    <dd class="text-sm text-gray-900"><%= contact.notes %></dd>
+                                </div>
+                            <% } %>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Health Score</dt>
+                                <dd class="text-sm text-gray-900">
+                                    <div class="flex items-center">
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mr-3">
+                                            <div class="bg-<%= contact.healthScore >= 70 ? 'green' : contact.healthScore >= 40 ? 'yellow' : 'red' %>-600 h-2 rounded-full" style="width: <%= contact.healthScore %>%"></div>
+                                        </div>
+                                        <%= contact.healthScore %>%
+                                    </div>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Last Updated</dt>
+                                <dd class="text-sm text-gray-900"><%= new Date(contact.updatedAt).toLocaleDateString() %></dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Communication Tab -->
+            <div id="communication-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Communication History</h3>
+                        <% if (contact.communicationHistory && contact.communicationHistory.length > 0) { %>
+                            <div class="space-y-3">
+                                <% contact.communicationHistory.forEach(entry => { %>
+                                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-<%= entry.type === 'call' ? 'phone' : entry.type === 'email' ? 'envelope' : entry.type === 'meeting' ? 'handshake' : 'sticky-note' %> text-gray-400"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-sm font-medium text-gray-900 capitalize"><%= entry.type %></p>
+                                                <p class="text-sm text-gray-500"><%= new Date(entry.date).toLocaleDateString() %></p>
+                                            </div>
+                                            <% if (entry.notes) { %>
+                                                <p class="text-sm text-gray-600 mt-1"><%= entry.notes %></p>
+                                            <% } %>
+                                            <% if (entry.outcome) { %>
+                                                <p class="text-sm text-green-600 mt-1">Outcome: <%= entry.outcome %></p>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        <% } else { %>
+                            <p class="text-gray-500">No communication history yet.</p>
+                        <% } %>
+                    </div>
+
+                    <div>
+                        <button onclick="addCommunicationEntry('<%= contact._id %>')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
+                            <i class="fas fa-plus mr-2"></i>Add Communication Entry
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights Tab -->
+            <div id="insights-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <% if (contact.aiInsights) { %>
+                        <% if (contact.aiInsights.duplicateContacts && contact.aiInsights.duplicateContacts.length > 0) { %>
+                            <div>
+                                <h3 class="text-lg font-medium text-gray-900 mb-4">Potential Duplicates</h3>
+                                <div class="space-y-3">
+                                    <% contact.aiInsights.duplicateContacts.forEach(duplicate => { %>
+                                        <div class="p-4 border border-yellow-200 bg-yellow-50 rounded-lg">
+                                            <p class="text-sm text-gray-900">
+                                                Possible duplicate contact with <%= duplicate.similarityScore %>% similarity
+                                            </p>
+                                            <button onclick="mergeContacts('<%= contact._id %>', '<%= duplicate.contactId %>')" class="mt-2 text-sm text-blue-600 hover:text-blue-800">
+                                                Review and merge
+                                            </button>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            </div>
+                        <% } %>
+
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Engagement Score</h3>
+                            <div class="flex items-center space-x-4">
+                                <div class="flex-1">
+                                    <div class="w-full bg-gray-200 rounded-full h-3">
+                                        <div class="bg-blue-600 h-3 rounded-full" style="width: <%= contact.aiInsights.usageTrends?.engagementScore || 50 %>%"></div>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-medium text-gray-900"><%= contact.aiInsights.usageTrends?.engagementScore || 50 %>%</span>
+                            </div>
+                        </div>
+
+                        <% if (contact.aiInsights.suggestedFavorites) { %>
+                            <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg">
+                                <div class="flex">
+                                    <i class="fas fa-lightbulb text-blue-400 mt-1 mr-3"></i>
+                                    <div>
+                                        <h4 class="text-sm font-medium text-blue-900">AI Suggestion</h4>
+                                        <p class="text-sm text-blue-700">This contact might be a good candidate for your favorites based on interaction patterns.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        <% } %>
+                    <% } else { %>
+                        <p class="text-gray-500">No AI insights available yet.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="spamModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Report as Spam</h3>
+        <form id="spamForm">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Reason</label>
+                <select name="reason" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <option value="Spam">Spam</option>
+                    <option value="Fraud">Fraud</option>
+                    <option value="Telemarketing">Telemarketing</option>
+                    <option value="Harassment">Harassment</option>
+                    <option value="Wrong Number">Wrong Number</option>
+                </select>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeSpamModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700">
+                    Report Spam
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+        });
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.classList.remove('border-blue-500', 'text-blue-600');
+            button.classList.add('border-transparent', 'text-gray-500');
+        });
+
+        // Show selected tab
+        document.getElementById(tabName + '-tab').classList.remove('hidden');
+        event.target.classList.remove('border-transparent', 'text-gray-500');
+        event.target.classList.add('border-blue-500', 'text-blue-600');
+    }
+
+    function toggleFavorite(contactId) {
+        fetch(`/contacts/${contactId}/favorite`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred');
+        });
+    }
+
+    function reportSpam(contactId) {
+        document.getElementById('spamModal').classList.remove('hidden');
+        document.getElementById('spamForm').onsubmit = function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch(`/contacts/${contactId}/spam`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    reason: formData.get('reason')
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeSpamModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        };
+    }
+
+    function closeSpamModal() {
+        document.getElementById('spamModal').classList.add('hidden');
+    }
+
+    function mergeContacts(primaryId, duplicateId) {
+        if (confirm('Are you sure you want to merge these contacts?')) {
+            fetch(`/contacts/${primaryId}/merge`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    duplicateId: duplicateId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        }
+    }
+</script>

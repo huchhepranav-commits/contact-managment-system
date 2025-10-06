@@ -1,0 +1,266 @@
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-900">Contacts</h1>
+        <div class="flex space-x-3">
+            <a href="/contacts/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
+                <i class="fas fa-plus mr-2"></i>Add Contact
+            </a>
+            <div class="relative">
+                <button id="filterToggle" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium">
+                    <i class="fas fa-filter mr-2"></i>Filters
+                </button>
+                <div id="filterMenu" class="hidden absolute right-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
+                    <div class="p-4">
+                        <h3 class="text-lg font-medium text-gray-900 mb-3">Filter Contacts</h3>
+                        <form method="GET" action="/contacts">
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Group</label>
+                                    <select name="group" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                        <option value="">All Groups</option>
+                                        <option value="Family" <%= group === 'Family' ? 'selected' : '' %>>Family</option>
+                                        <option value="Friends" <%= group === 'Friends' ? 'selected' : '' %>>Friends</option>
+                                        <option value="Work" <%= group === 'Work' ? 'selected' : '' %>>Work</option>
+                                        <option value="Business" <%= group === 'Business' ? 'selected' : '' %>>Business</option>
+                                        <option value="Emergency" <%= group === 'Emergency' ? 'selected' : '' %>>Emergency</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="favorite" value="true" <%= favorite === 'true' ? 'checked' : '' %> class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Favorites only</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="spam" value="true" <%= spam === 'true' ? 'checked' : '' %> class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                                        <span class="ml-2 text-sm text-gray-700">Show spam</span>
+                                    </label>
+                                </div>
+                                <div class="flex justify-end space-x-2 pt-3">
+                                    <a href="/contacts" class="px-3 py-2 text-sm text-gray-600 hover:text-gray-800">Clear</a>
+                                    <button type="submit" class="px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">Apply</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mt-6">
+        <form method="GET" action="/contacts" class="flex">
+            <div class="flex-1 relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+                <input type="text" name="search" value="<%= search %>" placeholder="Search by name, email, phone, company..." class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-l-lg focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Contacts Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% if (contacts && contacts.length > 0) { %>
+        <% contacts.forEach(contact => { %>
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-start space-x-4">
+                    <!-- Profile Photo -->
+                    <div class="flex-shrink-0">
+                        <% if (contact.profilePhoto) { %>
+                            <img src="<%= contact.profilePhoto %>" alt="<%= contact.fullName %>" class="w-12 h-12 rounded-full object-cover">
+                        <% } else { %>
+                            <div class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center">
+                                <span class="text-gray-600 text-lg font-semibold">
+                                    <%= contact.firstName.charAt(0) %><%= contact.lastName.charAt(0) %>
+                                </span>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center space-x-2">
+                            <h3 class="text-lg font-semibold text-gray-900 truncate">
+                                <a href="/contacts/<%= contact._id %>" class="hover:text-blue-600">
+                                    <%= contact.fullName %>
+                                </a>
+                            </h3>
+                            <% if (contact.isFavorite) { %>
+                                <i class="fas fa-star text-yellow-400" title="Favorite"></i>
+                            <% } %>
+                            <% if (contact.isVerified) { %>
+                                <i class="fas fa-check-circle text-blue-500" title="Verified"></i>
+                            <% } %>
+                            <% if (contact.isSpam) { %>
+                                <i class="fas fa-exclamation-triangle text-red-500" title="Spam"></i>
+                            <% } %>
+                        </div>
+
+                        <% if (contact.jobTitle || contact.company) { %>
+                            <p class="text-sm text-gray-600">
+                                <% if (contact.jobTitle) { %>
+                                    <%= contact.jobTitle %>
+                                    <% if (contact.company) { %> at <% } %>
+                                <% } %>
+                                <%= contact.company || '' %>
+                            </p>
+                        <% } %>
+
+                        <div class="mt-2 space-y-1">
+                            <% if (contact.email) { %>
+                                <p class="text-sm text-gray-600">
+                                    <i class="fas fa-envelope mr-2"></i>
+                                    <%= contact.email %>
+                                </p>
+                            <% } %>
+                            <% if (contact.phone) { %>
+                                <p class="text-sm text-gray-600">
+                                    <i class="fas fa-phone mr-2"></i>
+                                    <%= contact.phone %>
+                                </p>
+                            <% } %>
+                        </div>
+
+                        <% if (contact.groups && contact.groups.length > 0) { %>
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                <% contact.groups.forEach(group => { %>
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        <%= group %>
+                                    </span>
+                                <% }); %>
+                            </div>
+                        <% } %>
+
+                        <% if (contact.lastSeen) { %>
+                            <p class="text-xs text-gray-500 mt-2">
+                                Last seen: <%= new Date(contact.lastSeen).toLocaleDateString() %>
+                            </p>
+                        <% } %>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex-shrink-0">
+                        <div class="flex space-x-1">
+                            <button onclick="toggleFavorite('<%= contact._id %>')" class="p-2 text-gray-400 hover:text-yellow-500" title="<%= contact.isFavorite ? 'Remove from favorites' : 'Add to favorites' %>">
+                                <i class="fas fa-star <%= contact.isFavorite ? 'text-yellow-400' : '' %>"></i>
+                            </button>
+                            <a href="/contacts/<%= contact._id %>/edit" class="p-2 text-gray-400 hover:text-blue-600" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="deleteContact('<%= contact._id %>')" class="p-2 text-gray-400 hover:text-red-600" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }); %>
+    <% } else { %>
+        <div class="col-span-full bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+            <i class="fas fa-users text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No contacts found</h3>
+            <p class="text-gray-500 mb-4">
+                <% if (search || group || favorite || spam) { %>
+                    Try adjusting your search or filters.
+                <% } else { %>
+                    Get started by adding your first contact.
+                <% } %>
+            </p>
+            <a href="/contacts/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
+                <i class="fas fa-plus mr-2"></i>Add Your First Contact
+            </a>
+        </div>
+    <% } %>
+</div>
+
+<!-- Pagination -->
+<% if (pagination && pagination.pages > 1) { %>
+    <div class="mt-8 flex justify-center">
+        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+            <% if (pagination.page > 1) { %>
+                <a href="?page=<%= pagination.page - 1 %><%= search ? '&search=' + search : '' %><%= group ? '&group=' + group : '' %><%= favorite ? '&favorite=true' : '' %><%= spam ? '&spam=' + spam : '' %>" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            <% } %>
+
+            <% for (let i = Math.max(1, pagination.page - 2); i <= Math.min(pagination.pages, pagination.page + 2); i++) { %>
+                <a href="?page=<%= i %><%= search ? '&search=' + search : '' %><%= group ? '&group=' + group : '' %><%= favorite ? '&favorite=true' : '' %><%= spam ? '&spam=' + spam : '' %>" class="<%= i === pagination.page ? 'z-10 bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50' %> relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                    <%= i %>
+                </a>
+            <% } %>
+
+            <% if (pagination.page < pagination.pages) { %>
+                <a href="?page=<%= pagination.page + 1 %><%= search ? '&search=' + search : '' %><%= group ? '&group=' + group : '' %><%= favorite ? '&favorite=true' : '' %><%= spam ? '&spam=' + spam : '' %>" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            <% } %>
+        </nav>
+    </div>
+<% } %>
+
+<script>
+    // Filter menu toggle
+    document.getElementById('filterToggle')?.addEventListener('click', function() {
+        document.getElementById('filterMenu').classList.toggle('hidden');
+    });
+
+    // Close filter menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!document.getElementById('filterToggle')?.contains(e.target) && !document.getElementById('filterMenu')?.contains(e.target)) {
+            document.getElementById('filterMenu')?.classList.add('hidden');
+        }
+    });
+
+    // Toggle favorite
+    function toggleFavorite(contactId) {
+        fetch(`/contacts/${contactId}/favorite`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred');
+        });
+    }
+
+    // Delete contact
+    function deleteContact(contactId) {
+        if (confirm('Are you sure you want to delete this contact?')) {
+            fetch(`/contacts/${contactId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        }
+    }
+</script>
