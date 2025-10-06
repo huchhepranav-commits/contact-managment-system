@@ -1,0 +1,35 @@
+<% if (success_msg && success_msg.length > 0) { %>
+  <div class="mb-4 p-4 bg-green-100 border-l-4 border-green-500 text-green-700 rounded-lg flex items-center justify-between">
+    <div class="flex items-center">
+      <i class="fas fa-check-circle mr-3"></i>
+      <span><%= success_msg %></span>
+    </div>
+    <button onclick="this.parentElement.remove()" class="text-green-700 hover:text-green-900">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+<% } %>
+
+<% if (error_msg && error_msg.length > 0) { %>
+  <div class="mb-4 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg flex items-center justify-between">
+    <div class="flex items-center">
+      <i class="fas fa-exclamation-circle mr-3"></i>
+      <span><%= error_msg %></span>
+    </div>
+    <button onclick="this.parentElement.remove()" class="text-red-700 hover:text-red-900">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+<% } %>
+
+<% if (error && error.length > 0) { %>
+  <div class="mb-4 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg flex items-center justify-between">
+    <div class="flex items-center">
+      <i class="fas fa-exclamation-circle mr-3"></i>
+      <span><%= error %></span>
+    </div>
+    <button onclick="this.parentElement.remove()" class="text-red-700 hover:text-red-900">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+<% } %>
